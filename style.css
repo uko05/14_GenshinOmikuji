@@ -2015,6 +2015,10 @@ footer {
 
 .stats-footer-icon { font-size: 1.15rem; line-height: 1; }
 
+/* 遊技場へ(UPチンチロ)の入口(2026-12-06) */
+.stats-footer-game { text-decoration: none; }
+.stats-footer-dice { width: 22px; height: 22px; display: block; color: #5a4733; }
+
 .stats-footer-icon-wrap { position: relative; display: inline-block; }
 
 .footer-badge {

@@ -14,7 +14,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- 大きめの修正時だけ version.json と一緒に上げる(開きっぱなしのタブを自動で読み込み直す。TopPage00/shared/auto-reload.js参照) -->
-  <meta name="uko-reload-version" content="20">
+  <meta name="uko-reload-version" content="21">
   <meta name="description" content="生年月日から今日の運勢を占う原神テーマのおみくじサイト。星座占い・バイオリズム・原神アルカナタロットで今日の運勢をチェック！">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="うーこの部屋">
@@ -51,7 +51,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@uko_dayo_">
   <title>原神おみくじ｜星座占い・タロットで今日の運勢 - うーこの部屋</title>
-  <link rel="stylesheet" href="style.css?v=63">
+  <link rel="stylesheet" href="style.css?v=64">
 
   <!-- Favicon -->
   <link rel="icon" href="https://cdn.jsdelivr.net/gh/uko05/99_SharedImage@main/00_common/favicon_io/favicon.ico" type="image/x-icon">
@@ -455,6 +455,16 @@
     </span>
     <span class="stats-footer-label" data-i18n="statsMailLabel">メール</span>
   </button>
+  <!-- UPチンチロへの入口(2026-12-06)。サイコロの絵はSVG(絵文字は使わない) -->
+  <a class="stats-footer-item stats-footer-game" id="game-room-btn" href="https://uko05.github.io/28_UpChinchiro/">
+    <span class="stats-footer-icon-wrap"><svg class="stats-footer-dice" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="2.5" y="2.5" width="19" height="19" rx="4.5" fill="#fff" stroke="currentColor" stroke-width="1.6"/>
+      <circle cx="8" cy="8" r="1.7" fill="currentColor"/><circle cx="16" cy="8" r="1.7" fill="currentColor"/>
+      <circle cx="12" cy="12" r="1.9" fill="#d32f2f"/>
+      <circle cx="8" cy="16" r="1.7" fill="currentColor"/><circle cx="16" cy="16" r="1.7" fill="currentColor"/>
+    </svg></span>
+    <span class="stats-footer-label" data-i18n="statsGameRoomLabel">遊技場へ</span>
+  </a>
 </div>
 
 <!-- メールボックス（運営からのプレゼント） -->
@@ -537,13 +547,13 @@
   </div>
 </div>
 
-<span id="site-version" class="site-version">v5.6</span>
+<span id="site-version" class="site-version">v5.7</span>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="captureFix.js?v=2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/canvas-confetti/1.9.3/confetti.browser.min.js"></script>
-<script type="module" src="script.js?v=128"></script>
+<script type="module" src="script.js?v=129"></script>
 <script type="module" src="https://uko05.github.io/24_AccountCenter/account-status.js"></script>
 <script src="https://uko05.github.io/TopPage00/shared/sidebar.js"></script>
 </body>
