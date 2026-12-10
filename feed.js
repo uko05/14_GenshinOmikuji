@@ -36,6 +36,8 @@ const STR = {
     rareLine:   (card)  => `さんが${card}を引き当てました！`,
     achLine:    (ach)   => `さんが「${ach}」を取得しました！`,
     gachaGetLine: (name) => `さんがガチャで「${name}」を入手しました！`,
+    gachaDupeLine: (name) => `さんがガチャで「${name}」を引きました！`,
+    gachaCopyLine: (name, n) => `さんがガチャで「${name}」の${n}枚目を入手しました！`,
     listingLine:  (name) => `さんが「${name}」を出品しました`,
     auctionBtnLabel: 'オークションへ',
     statsUpInfo: (given, received) => `「UP（うーこポイント）」は、他の人の結果にいいねする（アゲいいね：あなたは今${given}回、1回で1UP）、または自分の結果にいいねをもらう（モラいいね：あなたは今${received}回、1回で2UP）と貯まるポイントです。今後は他のサイトでミッションをクリアしてももらえるようになる予定です。貯めたUPは引き換え専用サイトで、色々なサイトのちょっとした特典と交換できます！`,
@@ -66,6 +68,8 @@ const STR = {
     rareLine:   (card)  => ` drew ${card}!!`,
     achLine:    (ach)   => ` unlocked "${ach}"!`,
     gachaGetLine: (name) => ` got "${name}" from the gacha!`,
+    gachaDupeLine: (name) => ` drew "${name}" from the gacha!`,
+    gachaCopyLine: (name, n) => ` got copy #${n} of "${name}" from the gacha!`,
     listingLine:  (name) => ` listed "${name}" for auction`,
     auctionBtnLabel: 'To Auction',
     statsUpInfo: (given, received) => `"UP" (Uko Points) are earned by liking other people's results (Given: ${given} so far, 1 UP each) or having your own results liked (Received: ${received} so far, 2 UP each). You'll also be able to earn them by completing missions on other sites in the future. Saved-up UP can be used on the dedicated redemption site to unlock small perks across various sites!`,
@@ -384,8 +388,9 @@ export async function submitAchievementFeedEntry({ name, achievementName, rarity
   }
 }
 
-// ===== ガチャNEW入手のフィード投稿(被りの時は呼ばない) =====
-export async function submitGachaFeedEntry({ name, cardBackId, cardBackName, cardBackUrl }) {
+// ===== ガチャのフィード投稿 =====
+// 初めての裏面のとき。持っている裏面は、UP交換所の品を持つ人だけ dupe(1日5件まで)・copyNo(5枚ごと)を付けて投稿する(2026-12-11)
+export async function submitGachaFeedEntry({ name, cardBackId, cardBackName, cardBackUrl, dupe = false, copyNo = 0 }) {
   if (store.hideFromFeed) return;
   try {
     const userId = getUserId();
@@ -397,6 +402,8 @@ export async function submitGachaFeedEntry({ name, cardBackId, cardBackName, car
       cardBackId: cardBackId || '',
       cardBackName: cardBackName || '',
       cardBackUrl: cardBackUrl || '',
+      ...(dupe ? { dupe: true } : {}),
+      ...(copyNo ? { copyNo } : {}),
       avatarGame: avatar.game,
       avatarIcon: avatar.icon,
       likeCount: 0,
@@ -702,7 +709,10 @@ function renderFeedList(entries) {
       lineEl.appendChild(document.createTextNode(s().achLine(entry.achievementName)));
     } else if (entry.type === 'gacha') {
       if (isStarRailDesign(entry.cardBackId)) lineEl.insertBefore(document.createTextNode('✦ '), lineEl.firstChild);
-      lineEl.appendChild(document.createTextNode(s().gachaGetLine(entry.cardBackName)));
+      // copyNo: 5枚ごとの「○枚目」、dupe: 持っている裏面(1日5件まで)。どちらもUP交換所の品(2026-12-11)
+      const gachaLine = entry.copyNo ? s().gachaCopyLine(entry.cardBackName, entry.copyNo)
+        : entry.dupe ? s().gachaDupeLine(entry.cardBackName) : s().gachaGetLine(entry.cardBackName);
+      lineEl.appendChild(document.createTextNode(gachaLine));
     } else if (entry.type === 'listing') {
       lineEl.appendChild(document.createTextNode(s().listingLine(entry.itemName)));
     } else if (entry.type === 'lottery') {
@@ -1575,6 +1585,12 @@ function closeGachaConfirmModal() {
   if (els.modal) els.modal.style.display = 'none';
 }
 
+// 持っている裏面をフィードに出せる数(1日。日本時間0時で切り替わる)
+const DUPE_FEED_PER_DAY = 5;
+function jstDateKey() {
+  return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+}
+
 // rewards/claimMailと同じ発想: サーバー側の関数を持たないため、抽選と消費は
 // クライアントのトランザクションで一体化して行う(不正防止はomikujiUsersが
 // 元々「本人が誰でも読み書き可」という信頼モデルのため、他機能と同水準)
@@ -1583,6 +1599,8 @@ async function drawGachaTransaction() {
   const ref = doc(db, 'omikujiUsers', userId);
   let design = null;
   let isNew = false;
+  let dupePost = false; // 持っている裏面を「1日5件まで」で投稿するか
+  let copyNo = 0;       // 5枚ごとの「○枚目」で投稿するときの枚数
 
   await runTransaction(db, async (tx) => {
     const snap = await tx.get(ref);
@@ -1605,15 +1623,34 @@ async function drawGachaTransaction() {
     isNew = currentCount === 0;
     cardBacksMap[design.id] = currentCount + 1;
 
+    // 持っている裏面もフィードに出す(UP交換所の品、2026-12-11)。オフはアカウント画面の feedSettings
+    const extra = {};
+    if (!isNew && !store.hideFromFeed) {
+      const perks = data.sitePerks?.omikuji || {};
+      const fs = data.feedSettings || {};
+      const newCount = currentCount + 1;
+      if (perks.dupeFeedMilestone === true && !fs.dupeMilestoneOff && newCount % 5 === 0) copyNo = newCount;
+      const passUntil = perks.dupeFeedUntil?.toMillis?.() || 0;
+      if (passUntil > Date.now() && !fs.dupeDailyOff) {
+        const today = jstDateKey();
+        const used = data.dupeFeedDay?.date === today ? (data.dupeFeedDay.n || 0) : 0;
+        if (used < DUPE_FEED_PER_DAY) {
+          dupePost = true;
+          extra.dupeFeedDay = { date: today, n: used + 1 };
+        }
+      }
+    }
+
     tx.update(ref, {
       'sitePerks.omikuji.gachaTickets': increment(-1),
       cardBacks: cardBacksMap,
+      ...extra,
     });
   });
 
   store.cardBacks[design.id] = (store.cardBacks[design.id] || 0) + 1;
   window.dispatchEvent(new CustomEvent('gachaCardBacksUpdated', { detail: { designId: design.id, isNew } }));
-  return { design, isNew };
+  return { design, isNew, dupePost, copyNo };
 }
 
 function spawnGachaSparkles(container, n) {
@@ -1712,7 +1749,7 @@ async function handleGachaDraw() {
   }
 
   try {
-    const { design, isNew } = await drawGachaTransaction();
+    const { design, isNew, dupePost, copyNo } = await drawGachaTransaction();
 
     const preload = new Image();
     preload.src = design.url;
@@ -1724,14 +1761,11 @@ async function handleGachaDraw() {
     els.before.textContent = remaining;
     els.after.textContent = Math.max(0, remaining - 1);
 
-    if (isNew) {
-      submitGachaFeedEntry({
-        name: store.name,
-        cardBackId: design.id,
-        cardBackName: design.name,
-        cardBackUrl: design.url,
-      });
-    }
+    const feedBase = { name: store.name, cardBackId: design.id, cardBackName: design.name, cardBackUrl: design.url };
+    if (isNew) submitGachaFeedEntry(feedBase);
+    // 1日5件の枠と5枚ごとが重なったときも、別々の投稿にする(ユーザーの決定)
+    if (copyNo) submitGachaFeedEntry({ ...feedBase, copyNo });
+    if (dupePost) submitGachaFeedEntry({ ...feedBase, dupe: true });
 
     markMissionAchievedOnce('omikujiGachaDraw');
   } catch (e) {
