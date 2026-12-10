@@ -2751,7 +2751,7 @@ details#extra-fortune-section[open] > .extra-fortune-summary::after {
 /* 5枚ごとの投稿の「○枚目！」の札(2026-12-11) */
 .feed-gacha-copy-badge {
   display: inline-block;
-  margin-left: 6px;
+  margin-right: 6px;
   padding: 0 9px;
   border-radius: 999px;
   background: #0d6b62;
@@ -2762,3 +2762,16 @@ details#extra-fortune-section[open] > .extra-fortune-summary::after {
   vertical-align: baseline;
 }
 .feed-item-gacha-sr .feed-gacha-copy-badge { background: #22307a; }
+
+/* 5枚ごとの投稿は、持っている裏面(薄い緑)とも違う黄緑(スタレは薄紫) */
+.feed-item-gacha.feed-item-gacha-copy {
+  background: linear-gradient(135deg, #a9cf4f 0%, #eef8cf 50%, #a9cf4f 100%);
+}
+.feed-item-gacha.feed-item-gacha-copy .feed-item-line { color: #2c3d05; }
+.feed-item-gacha.feed-item-gacha-copy .feed-gacha-copy-badge { background: #4c6b0b; }
+.feed-item-gacha.feed-item-gacha-sr.feed-item-gacha-copy {
+  background: linear-gradient(135deg, #a58ce4 0%, #efe9fc 50%, #a58ce4 100%);
+}
+.feed-item-gacha.feed-item-gacha-sr.feed-item-gacha-copy .feed-item-line { color: #2a1660; }
+.feed-item-gacha.feed-item-gacha-sr.feed-item-gacha-copy .feed-item-time { color: rgba(42, 22, 96, 0.65); }
+.feed-item-gacha.feed-item-gacha-sr.feed-item-gacha-copy .feed-gacha-copy-badge { background: #4b2c9e; }

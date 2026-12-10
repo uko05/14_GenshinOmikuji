@@ -37,7 +37,7 @@ const STR = {
     achLine:    (ach)   => `さんが「${ach}」を取得しました！`,
     gachaGetLine: (name) => `さんがガチャで「${name}」を入手しました！`,
     gachaDupeLine: (name) => `さんがガチャで「${name}」を引きました！`,
-    gachaCopyLine: (name) => `さんの「${name}」が`,
+    gachaCopyLine: (name) => `さんの「${name}」`,
     gachaCopyBadge: (n) => `${n}枚目！`,
     listingLine:  (name) => `さんが「${name}」を出品しました`,
     auctionBtnLabel: 'オークションへ',
@@ -70,8 +70,8 @@ const STR = {
     achLine:    (ach)   => ` unlocked "${ach}"!`,
     gachaGetLine: (name) => ` got "${name}" from the gacha!`,
     gachaDupeLine: (name) => ` drew "${name}" from the gacha!`,
-    gachaCopyLine: (name) => `'s "${name}" reached`,
-    gachaCopyBadge: (n) => `copy #${n}!`,
+    gachaCopyLine: (name) => `'s "${name}"`,
+    gachaCopyBadge: (n) => `Copy #${n}!`,
     listingLine:  (name) => ` listed "${name}" for auction`,
     auctionBtnLabel: 'To Auction',
     statsUpInfo: (given, received) => `"UP" (Uko Points) are earned by liking other people's results (Given: ${given} so far, 1 UP each) or having your own results liked (Received: ${received} so far, 2 UP each). You'll also be able to earn them by completing missions on other sites in the future. Saved-up UP can be used on the dedicated redemption site to unlock small perks across various sites!`,
@@ -682,7 +682,8 @@ function renderFeedList(entries) {
       // スタレ裏面は星空っぽい紺〜青で、ほかの投稿より少し目立たせる(2026-10-09)
       if (isStarRailDesign(entry.cardBackId)) item.classList.add('feed-item-gacha-sr');
       // 持っている裏面(dupe)・5枚ごと(copyNo)は、初めての裏面より少し薄い色で区別する(2026-12-11)
-      if (entry.dupe || entry.copyNo) item.classList.add('feed-item-gacha-owned');
+      if (entry.copyNo) item.classList.add('feed-item-gacha-copy');
+      else if (entry.dupe) item.classList.add('feed-item-gacha-owned');
     } else if (entry.type === 'listing') {
       item.classList.add('feed-item-listing');
     } else if (entry.type === 'lottery') {
@@ -719,10 +720,11 @@ function renderFeedList(entries) {
         : entry.dupe ? s().gachaDupeLine(entry.cardBackName) : s().gachaGetLine(entry.cardBackName);
       lineEl.appendChild(document.createTextNode(gachaLine));
       if (entry.copyNo) {
+        // 札は文の先頭(名前より前)に出す
         const badge = document.createElement('span');
         badge.className = 'feed-gacha-copy-badge';
         badge.textContent = s().gachaCopyBadge(entry.copyNo);
-        lineEl.appendChild(badge);
+        lineEl.insertBefore(badge, lineEl.firstChild);
       }
     } else if (entry.type === 'listing') {
       lineEl.appendChild(document.createTextNode(s().listingLine(entry.itemName)));
