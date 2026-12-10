@@ -1705,6 +1705,11 @@ async function handleGachaDraw() {
   gachaBusy = true;
   els.drawBtn.disabled = true;
   els.resultLbl.textContent = '';
+  // 前の結果の「NEW!」は、引くボタンを押したらすぐ消す(2026-12-11)
+  if (els.newBadge) {
+    if (typeof gsap !== 'undefined') gsap.killTweensOf(els.newBadge);
+    els.newBadge.hidden = true;
+  }
 
   try {
     const { design, isNew } = await drawGachaTransaction();
