@@ -679,6 +679,8 @@ function renderFeedList(entries) {
       item.classList.add('feed-item-gacha');
       // スタレ裏面は星空っぽい紺〜青で、ほかの投稿より少し目立たせる(2026-10-09)
       if (isStarRailDesign(entry.cardBackId)) item.classList.add('feed-item-gacha-sr');
+      // 持っている裏面(dupe)・5枚ごと(copyNo)は、初めての裏面より少し薄い色で区別する(2026-12-11)
+      if (entry.dupe || entry.copyNo) item.classList.add('feed-item-gacha-owned');
     } else if (entry.type === 'listing') {
       item.classList.add('feed-item-listing');
     } else if (entry.type === 'lottery') {
