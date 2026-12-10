@@ -1528,6 +1528,7 @@ function getGachaEls() {
     resultLbl: document.getElementById('gacha-result-label'),
     lightbox: document.getElementById('gacha-lightbox'),
     lightboxImg: document.getElementById('gacha-lightbox-img'),
+    newBadge: document.getElementById('gacha-new-badge'),
   };
   return gachaEls;
 }
@@ -1554,6 +1555,7 @@ function resetGachaStage() {
   }
   els.resultImg.removeAttribute('src');
   els.resultName.textContent = '';
+  if (els.newBadge) els.newBadge.hidden = true;
   els.resultLbl.textContent = '';
   els.sparkleBox.innerHTML = '';
   els.drawBtn.disabled = false;
@@ -1633,12 +1635,22 @@ function spawnGachaSparkles(container, n) {
 }
 
 // gacha-preview.htmlで検証した「①光の爆発」演出をそのまま移植
-function playGachaReveal(design) {
+// isNew: 初めて手に入れた裏面なら、めくれた後にカードの右上へ「NEW!」を出す(2026-12-11)
+function showGachaNewBadge(els, isNew) {
+  if (!els.newBadge) return;
+  els.newBadge.hidden = !isNew;
+  if (isNew && typeof gsap !== 'undefined') {
+    gsap.fromTo(els.newBadge, { scale: 0, rotate: -30, opacity: 0 }, { scale: 1, rotate: 12, opacity: 1, duration: 0.45, ease: 'back.out(3)' });
+  }
+}
+
+function playGachaReveal(design, isNew) {
   const els = getGachaEls();
   return new Promise((resolve) => {
     if (typeof gsap === 'undefined') {
       els.resultImg.src = design.url;
       els.resultName.textContent = design.name;
+      showGachaNewBadge(els, isNew);
       resolve();
       return;
     }
@@ -1672,6 +1684,7 @@ function playGachaReveal(design) {
         }
         els.resultLbl.textContent = s().gachaResultToast(design.name);
         spawnGachaSparkles(els.sparkleBox, 36);
+        showGachaNewBadge(els, isNew);
       })
       .to(els.rays, { opacity: 0, duration: 0.5 }, '<')
       .to(els.card, { scale: 1, duration: 0.3, ease: 'power2.out' })
@@ -1699,7 +1712,7 @@ async function handleGachaDraw() {
     const preload = new Image();
     preload.src = design.url;
 
-    await playGachaReveal(design);
+    await playGachaReveal(design, isNew);
 
     // 次に引ける枚数を券の表示に反映しておく(確保しておいた抽選前の枚数から計算する)
     const remaining = Math.max(0, ticketsBeforeDraw - 1);
