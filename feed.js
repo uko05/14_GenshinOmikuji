@@ -37,7 +37,8 @@ const STR = {
     achLine:    (ach)   => `さんが「${ach}」を取得しました！`,
     gachaGetLine: (name) => `さんがガチャで「${name}」を入手しました！`,
     gachaDupeLine: (name) => `さんがガチャで「${name}」を引きました！`,
-    gachaCopyLine: (name, n) => `さんがガチャで「${name}」の${n}枚目を入手しました！`,
+    gachaCopyLine: (name) => `さんの「${name}」が`,
+    gachaCopyBadge: (n) => `${n}枚目！`,
     listingLine:  (name) => `さんが「${name}」を出品しました`,
     auctionBtnLabel: 'オークションへ',
     statsUpInfo: (given, received) => `「UP（うーこポイント）」は、他の人の結果にいいねする（アゲいいね：あなたは今${given}回、1回で1UP）、または自分の結果にいいねをもらう（モラいいね：あなたは今${received}回、1回で2UP）と貯まるポイントです。今後は他のサイトでミッションをクリアしてももらえるようになる予定です。貯めたUPは引き換え専用サイトで、色々なサイトのちょっとした特典と交換できます！`,
@@ -69,7 +70,8 @@ const STR = {
     achLine:    (ach)   => ` unlocked "${ach}"!`,
     gachaGetLine: (name) => ` got "${name}" from the gacha!`,
     gachaDupeLine: (name) => ` drew "${name}" from the gacha!`,
-    gachaCopyLine: (name, n) => ` got copy #${n} of "${name}" from the gacha!`,
+    gachaCopyLine: (name) => `'s "${name}" reached`,
+    gachaCopyBadge: (n) => `copy #${n}!`,
     listingLine:  (name) => ` listed "${name}" for auction`,
     auctionBtnLabel: 'To Auction',
     statsUpInfo: (given, received) => `"UP" (Uko Points) are earned by liking other people's results (Given: ${given} so far, 1 UP each) or having your own results liked (Received: ${received} so far, 2 UP each). You'll also be able to earn them by completing missions on other sites in the future. Saved-up UP can be used on the dedicated redemption site to unlock small perks across various sites!`,
@@ -712,9 +714,16 @@ function renderFeedList(entries) {
     } else if (entry.type === 'gacha') {
       if (isStarRailDesign(entry.cardBackId)) lineEl.insertBefore(document.createTextNode('✦ '), lineEl.firstChild);
       // copyNo: 5枚ごとの「○枚目」、dupe: 持っている裏面(1日5件まで)。どちらもUP交換所の品(2026-12-11)
-      const gachaLine = entry.copyNo ? s().gachaCopyLine(entry.cardBackName, entry.copyNo)
+      // 「○枚目」は文を短くして、枚数を目立つ札で出す(2026-12-11 ユーザー「肝心の何枚目かわかりにくい」)
+      const gachaLine = entry.copyNo ? s().gachaCopyLine(entry.cardBackName)
         : entry.dupe ? s().gachaDupeLine(entry.cardBackName) : s().gachaGetLine(entry.cardBackName);
       lineEl.appendChild(document.createTextNode(gachaLine));
+      if (entry.copyNo) {
+        const badge = document.createElement('span');
+        badge.className = 'feed-gacha-copy-badge';
+        badge.textContent = s().gachaCopyBadge(entry.copyNo);
+        lineEl.appendChild(badge);
+      }
     } else if (entry.type === 'listing') {
       lineEl.appendChild(document.createTextNode(s().listingLine(entry.itemName)));
     } else if (entry.type === 'lottery') {

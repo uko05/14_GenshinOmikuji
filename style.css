@@ -2747,3 +2747,18 @@ details#extra-fortune-section[open] > .extra-fortune-summary::after {
 .feed-item-gacha.feed-item-gacha-sr.feed-item-gacha-owned .feed-item-line { color: #14205a; }
 .feed-item-gacha.feed-item-gacha-sr.feed-item-gacha-owned .feed-item-time { color: rgba(20, 32, 90, 0.65);
 }
+
+/* 5枚ごとの投稿の「○枚目！」の札(2026-12-11) */
+.feed-gacha-copy-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: #0d6b62;
+  color: #fff;
+  font-size: 1.05em;
+  font-weight: 900;
+  line-height: 1.5;
+  vertical-align: baseline;
+}
+.feed-item-gacha-sr .feed-gacha-copy-badge { background: #22307a; }
