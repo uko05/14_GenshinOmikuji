@@ -2739,8 +2739,11 @@ details#extra-fortune-section[open] > .extra-fortune-summary::after {
 
 /* 持っている裏面・5枚ごとのガチャ投稿は、初めての裏面より少し薄い色(2026-12-11) */
 .feed-item-gacha.feed-item-gacha-owned {
-  background: linear-gradient(135deg, #4fb8ac 0%, #b5e8e1 50%, #4fb8ac 100%);
+  background: linear-gradient(135deg, #86d3c9 0%, #e2f6f2 50%, #86d3c9 100%);
 }
 .feed-item-gacha.feed-item-gacha-sr.feed-item-gacha-owned {
-  background: linear-gradient(135deg, #34428f 0%, #8ea9ee 50%, #34428f 100%);
+  background: linear-gradient(135deg, #7d93dc 0%, #dbe4fb 50%, #7d93dc 100%);
+}
+.feed-item-gacha.feed-item-gacha-sr.feed-item-gacha-owned .feed-item-line { color: #14205a; }
+.feed-item-gacha.feed-item-gacha-sr.feed-item-gacha-owned .feed-item-time { color: rgba(20, 32, 90, 0.65);
 }
