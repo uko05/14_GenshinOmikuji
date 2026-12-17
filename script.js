@@ -1307,7 +1307,8 @@ function initCardScatter() {
     const div = document.createElement('div');
     div.className = 'scatter-card';
     if (i === 22) div.style.display = 'none'; // 奈落は初期非表示
-    div.innerHTML = `<img src="${currentCardBackUrl()}" alt="${card.name}" draggable="false">`;
+    // alt にカード名を入れると、裏面画像の読み込み前に名前が見えてしまうので空にする
+    div.innerHTML = `<img src="${currentCardBackUrl()}" alt="" draggable="false">`;
 
     div.addEventListener('pointerdown', (e) => {
       if (!isShuffled) return;
