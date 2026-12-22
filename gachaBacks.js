@@ -1,8 +1,8 @@
 // gachaBacks.js
-// 裏面デザインガチャの画像一覧(99_SharedImage/01_Genshin/Omikuji/GachaBacksに配置、back_Custom_001〜576、JPEG)
+// 裏面デザインガチャの画像一覧(99_SharedImage/01_Genshin/Omikuji/GachaBacksに配置、back_Custom_001〜578、JPEG)
 export const GACHA_IMG_BASE = 'https://cdn.jsdelivr.net/gh/uko05/99_SharedImage@main/01_Genshin/Omikuji/GachaBacks/';
 
-export const GACHA_DESIGNS = Array.from({ length: 576 }, (_, i) => {
+export const GACHA_DESIGNS = Array.from({ length: 578 }, (_, i) => {
   const num = String(i + 1).padStart(3, '0');
   return {
     id: `custom_${num}`,
@@ -17,6 +17,8 @@ export const GACHA_DESIGNS = Array.from({ length: 576 }, (_, i) => {
 // スタレ裏面(sr_NNN)も載せられる(2026-11-16から .bat がスタレも自動で行を足し、StarRailBacks/thumbs/ にサムネも作る)。
 // 2026-10-09のスタレ初回115枚は数が多すぎるので載せていない。
 export const RECENT_BACKS = [
+  ['custom_578', '2026-12-22'],
+  ['custom_577', '2026-12-22'],
   ['custom_576', '2026-12-20'],
   ['custom_575', '2026-12-19'],
   ['custom_574', '2026-12-19'],
