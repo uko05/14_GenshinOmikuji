@@ -8,9 +8,9 @@
 //   UPが増える抜け道にならないようにしている
 import { db } from './firebaseConfig.js';
 import { getUserId, store } from './userData.js?v=4';
-import { isAccountLoggedIn } from './feed.js?v=106';
+import { isAccountLoggedIn } from './feed.js?v=107';
 import { ensureLatestVersion } from './versionGuard.js?v=2';
-import { GACHA_DESIGNS } from './gachaBacks.js?v=43';
+import { GACHA_DESIGNS } from './gachaBacks.js?v=44';
 import {
   collection, doc, runTransaction, serverTimestamp, increment,
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
